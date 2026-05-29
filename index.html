@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google Login</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Poppins,sans-serif;
+}
+
+body{
+background:#0b1020;
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+padding:20px;
+}
+
+@keyframes avatarGlow{
+0%{
+box-shadow:0 0 18px rgba(0,140,255,.9),
+0 0 22px rgba(255,0,180,.65);
+}
+50%{
+box-shadow:0 0 34px rgba(0,140,255,1),
+0 0 50px rgba(255,0,180,1);
+}
+100%{
+box-shadow:0 0 18px rgba(0,140,255,.9),
+0 0 22px rgba(255,0,180,.65);
+}
+}
+
+@keyframes borderRun{
+0%{background-position:0% 50%;}
+100%{background-position:300% 50%;}
+}
+
+.card{
+display:flex;
+align-items:center;
+position:relative;
+background:linear-gradient(
+135deg,
+#07124d 0%,
+#12004d 55%,
+#2d006b 100%
+);
+padding:18px;
+border-radius:30px;
+width:100%;
+max-width:500px;
+overflow:hidden;
+border:1px solid rgba(255,255,255,.08);
+box-shadow:
+0 0 35px rgba(0,0,0,.45),
+0 0 30px rgba(111,0,255,.25);
+}
+
+.card::before{
+content:"";
+position:absolute;
+inset:0;
+border-radius:30px;
+padding:2px;
+background:linear-gradient(
+90deg,
+#ff00c8,
+#00ccff,
+#8b5cf6,
+#ff00c8
+);
+background-size:300% 300%;
+animation:borderRun 6s linear infinite;
+
+-webkit-mask:
+linear-gradient(#fff 0 0) content-box,
+linear-gradient(#fff 0 0);
+
+-webkit-mask-composite:xor;
+mask-composite:exclude;
+pointer-events:none;
+}
+
+#userPhoto{
+width:95px;
+height:95px;
+border-radius:50%;
+object-fit:cover;
+border:3px solid rgba(255,255,255,.9);
+margin-right:18px;
+animation:avatarGlow 3s infinite;
+flex-shrink:0;
+}
+
+.content{
+flex:1;
+}
+
+#userName{
+color:#fff;
+font-size:22px;
+font-weight:700;
+}
+
+#userEmail{
+margin-top:8px;
+color:#d8deff;
+font-size:14px;
+word-break:break-word;
+}
+
+.btn{
+margin-top:15px;
+padding:12px 22px;
+border:none;
+border-radius:18px;
+font-size:15px;
+font-weight:700;
+cursor:pointer;
+color:#fff;
+}
+
+#loginBtn{
+background:linear-gradient(45deg,#4285F4,#34A853);
+}
+
+#logoutBtn{
+background:linear-gradient(45deg,#ff416c,#ff4b2b);
+display:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<img id="userPhoto"
+src="https://cdn-icons-png.flaticon.com/512/149/149071.png">
+
+<div class="content">
+
+<div id="userName">
+Not Logged In
+</div>
+
+<div id="userEmail">
+Please sign in with Google
+</div>
+
+<button id="loginBtn" class="btn">
+🔑 Login With Google
+</button>
+
+<button id="logoutBtn" class="btn">
+🚪 Logout
+</button>
+
+</div>
+
+</div>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+getAuth,
+GoogleAuthProvider,
+signInWithRedirect,
+getRedirectResult,
+signOut,
+onAuthStateChanged
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyB1VUmHKLxSgf0T_mqOlVImAuH1oJGswBc",
+authDomain: "quizmasterlaxmi.firebaseapp.com",
+projectId: "quizmasterlaxmi",
+storageBucket: "quizmasterlaxmi.firebasestorage.app",
+messagingSenderId: "947101722397",
+appId: "1:947101722397:web:f703744172eff741b123f4"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const provider = new GoogleAuthProvider();
+
+const loginBtn = document.getElementById("loginBtn");
+const logoutBtn = document.getElementById("logoutBtn");
+const userName = document.getElementById("userName");
+const userEmail = document.getElementById("userEmail");
+const userPhoto = document.getElementById("userPhoto");
+
+loginBtn.addEventListener("click",()=>{
+signInWithRedirect(auth,provider);
+});
+
+getRedirectResult(auth).catch(console.error);
+
+logoutBtn.addEventListener("click",()=>{
+signOut(auth);
+});
+
+onAuthStateChanged(auth,(user)=>{
+
+if(user){
+
+userName.innerHTML =
+user.displayName +
+' <span style="color:#00e5ff;">✓</span>';
+
+userEmail.textContent =
+user.email || "";
+
+userPhoto.src =
+user.photoURL ||
+"https://cdn-icons-png.flaticon.com/512/149/149071.png";
+
+loginBtn.style.display="none";
+logoutBtn.style.display="inline-block";
+
+}else{
+
+userName.textContent =
+"Not Logged In";
+
+userEmail.textContent =
+"Please sign in with Google";
+
+userPhoto.src =
+"https://cdn-icons-png.flaticon.com/512/149/149071.png";
+
+loginBtn.style.display="inline-block";
+logoutBtn.style.display="none";
+
+}
+
+});
+
+</script>
+
+</body>
+</html>
